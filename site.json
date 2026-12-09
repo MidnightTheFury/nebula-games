@@ -1,0 +1,7 @@
+{
+  "announce": { "active": false, "icon": "📢", "title": "", "text": "", "link": "", "style": "info", "dismissible": true },
+  "maintenance": false,
+  "look": { "theme": "nebula", "particles": "stars", "holiday": "auto" },
+  "requestLink": "",
+  "games": {}
+}
