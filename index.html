@@ -368,10 +368,6 @@
     </div>
     <div id="category-tabs"></div>
     <div class="nav-row">
-      <a href="#" id="request-btn" onclick="openRequest(event)" class="nav-pill request-btn" style="display:none">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Request a Game</a>
-      <a href="#" id="dash-btn" target="_blank" rel="noopener noreferrer" class="nav-pill hub" style="display:none">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard <small>↗</small></a>
       <a href="#" id="settings-btn" onclick="event.preventDefault(); openSettings()" class="nav-pill">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
     </div>
@@ -405,7 +401,6 @@
       <div class="nb-row"><label>GitHub username</label><input id="s-user" placeholder="your-name" autocomplete="off"></div>
       <div class="nb-row"><label>Repository</label><input id="s-repo" placeholder="nebula-games" autocomplete="off"></div>
       <div class="nb-row two"><div><label>Branch</label><input id="s-branch" placeholder="main"></div><div><label>Games folder</label><input id="s-folder" placeholder="games"></div></div>
-      <div class="nb-row"><label>Old site link (optional, for requests, stats and logs)</label><input id="s-api" placeholder="https://script.google.com/.../exec" autocomplete="off"></div>
       <h4>Playing</h4>
       <div class="nb-row two"><div><label>Download from</label><select id="s-server"></select></div>
         <div><label>Open games in</label><select id="s-open"><option value="tab">A new tab</option><option value="page">This page</option></select></div></div>
@@ -414,42 +409,25 @@
         <div><label>Background</label><select id="s-part"><option value="">Site default</option><option value="stars">Stars</option><option value="snow">Snow</option><option value="rain">Rain</option><option value="hearts">Hearts</option><option value="petals">Petals</option><option value="leaves">Leaves</option><option value="bubbles">Bubbles</option><option value="embers">Embers</option><option value="confetti">Confetti</option><option value="matrix">Matrix</option><option value="none">None</option></select></div></div>
       <h4>Offline</h4>
       <p class="nb-note" id="s-storage"></p>
-      <div class="nb-btns left"><button class="nb-btn" id="s-offall">⬇ Save every game for offline</button><button class="nb-btn dim" id="s-offclear">Remove saved games</button><button class="nb-btn dim" id="s-dlsite">Download this site as a file</button></div>
+      <div class="nb-btns left"><button class="nb-btn" id="s-offall">⬇ Save every game for offline</button><button class="nb-btn dim" id="s-offclear">Remove saved games</button></div>
       <p class="nb-note" id="s-offmsg"></p>
       <div class="nb-btns"><button class="nb-btn dim" id="s-cancel">Cancel</button><button class="nb-btn go" id="s-save">Save</button></div>
     </div>
   </div>
 
-  <!-- request form (needs the old site link) -->
-  <div id="rq-modal" class="nb-modal">
-    <div class="nb-box">
-      <h2>Request a game</h2>
-      <div class="nb-row"><label>Your name (optional)</label><input id="rq-name" maxlength="40"></div>
-      <div class="nb-row"><label>What game would you like?</label><textarea id="rq-text" maxlength="1500" rows="4"></textarea></div>
-      <p class="nb-note">Want to send a file? Use the <a id="rq-full" href="#" target="_blank" rel="noopener">full request page ↗</a>.</p>
-      <p class="nb-note" id="rq-msg"></p>
-      <div class="nb-btns"><button class="nb-btn dim" id="rq-cancel">Cancel</button><button class="nb-btn go" id="rq-send">Send</button></div>
-    </div>
-  </div>
-
-  <div id="ntf-wrap"></div>
   <div id="toast"></div>
 
   <script>
     // =====================================================================
     //  NEBULA (single-file edition)
-    //  Games come from a GitHub repository. Change the settings below once,
-    //  or press ⚙ Settings on the site and type them there.
+    //  One file, no server. Games come from a GitHub repository (games folder).
+    //  Works when opened from your computer, or pasted into an online HTML editor.
     // =====================================================================
     const NEBULA = {
-      user: 'MidnightTheFury',     // your GitHub username
+      user: 'MidnightTheFury',    // your GitHub username
       repo: 'nebula-games',       // the repository that holds the games
       branch: 'main',
       folder: 'games',            // folder in the repository with the games
-      // Optional: your old Apps Script site's /exec link. When set, the request form, play stats,
-      // logs, notifications, and the look/announcements from the owner menu keep working.
-      api: '',
-      dashboard: 'https://script.google.com/a/macros/bsd48.org/s/AKfycbzV3DkPsN6fY5uDp4DbVM6nvIP60yxbPb0OUHV0wUcyuCKV-Du5rskcRbHyxB27YouC/exec'   // link for the Dashboard button ('' hides it)
     };
     // =====================================================================
 
@@ -486,8 +464,6 @@
     const SERVERS = {
       raw:       { name: 'GitHub (raw)',  url: p => `https://raw.githubusercontent.com/${CFG.user}/${CFG.repo}/${CFG.branch}/${enc(p)}` },
       jsdelivr:  { name: 'jsDelivr',      url: p => `https://cdn.jsdelivr.net/gh/${CFG.user}/${CFG.repo}@${CFG.branch}/${enc(p)}`, max: 20 * 1048576 },
-      pages:     { name: 'GitHub Pages',  url: p => (CFG.repo.toLowerCase() === CFG.user.toLowerCase() + '.github.io'
-                                                      ? `https://${CFG.repo.toLowerCase()}/` : `https://${CFG.user.toLowerCase()}.github.io/${CFG.repo}/`) + enc(p) },
       statically:{ name: 'Statically',    url: p => `https://cdn.statically.io/gh/${CFG.user}/${CFG.repo}/${CFG.branch}/${enc(p)}` },
       githack:   { name: 'Githack',       url: p => `https://raw.githack.com/${CFG.user}/${CFG.repo}/${CFG.branch}/${enc(p)}` }
     };
@@ -557,7 +533,7 @@
     async function listFromListFile() {   // list.json, made by the optional GitHub Action (see the setup guide)
       for (const k of serverOrder(0)) {
         try {
-          const b = await fetchBlob(SERVERS[k].url('list.json') + (k === 'pages' ? '?t=' + Date.now() : ''));
+          const b = await fetchBlob(SERVERS[k].url('list.json'));
           const j = JSON.parse(await b.text());
           if (Array.isArray(j.files)) return j.files.map(f => ({ path: f.path, size: f.size || 0, sha: f.sha || '' }));
         } catch (e) {}
@@ -602,8 +578,16 @@
       });
       const folders = {};
       inRoot.forEach(f => { const i = f.rel.indexOf('/'); if (i > 0) (folders[f.rel.slice(0, i)] = folders[f.rel.slice(0, i)] || []).push(f); });
+      // Folders starting with "_" hold shared files (like the Flash player), not games.
+      // A game folder can borrow one with a file named "include-_name" (an empty file is fine).
       Object.keys(folders).forEach(dn => {
-        const list = folders[dn].map(f => Object.assign({}, f, { inner: f.rel.slice(dn.length + 1) }));
+        if (dn.startsWith('_')) return;
+        let list = folders[dn].map(f => Object.assign({}, f, { inner: f.rel.slice(dn.length + 1) }));
+        list.filter(f => /^include-_/.test(f.inner)).forEach(inc => {
+          const shared = inc.inner.slice(8);
+          (folders[shared] || []).forEach(f => list.push(Object.assign({}, f, { inner: f.rel })));
+        });
+        list = list.filter(f => !/^include-_/.test(f.inner));
         const top = list.filter(f => !f.inner.includes('/'));
         const entry = top.find(f => f.inner.toLowerCase() === 'index.html') || top.find(f => /\.html?$/i.test(f.inner));
         if (!entry) return;
@@ -695,15 +679,12 @@
       const cached = LS.get('nebula_site', null);
       if (cached) applySite(cached, true);
       let s = null;
-      if (CFG.api) { try { s = await api('settings'); } catch (e) {} }
-      if (!s && configured()) {
+      if (configured()) {
         for (const k of serverOrder(0)) {
           try { s = JSON.parse(await (await fetchBlob(SERVERS[k].url('site.json'))).text()); break; } catch (e) {}
         }
       }
       if (s) {
-        // site.json can also hold pinned/hidden/tags for games, even when the look comes from the owner menu
-        if (CFG.api && !s.games) { try { for (const k of serverOrder(0)) { try { const j = JSON.parse(await (await fetchBlob(SERVERS[k].url('site.json'))).text()); s.games = j.games; s.requestLink = s.requestLink || j.requestLink; break; } catch (e) {} } } catch (e) {} }
         LS.set('nebula_site', s);
         applySite(s);
       } else if (!cached) applySite({});
@@ -741,7 +722,6 @@
       renderBanner(SITE.announce);
       if (window.NebulaLook) NebulaLook.fromServer(effectiveLook());
       setTabIcon();
-      updateRequestButton();
       if (!fromCache && globalGames.length && FILES.length) { globalGames = buildGames(FILES); renderGrid(); }
     }
 
@@ -957,7 +937,6 @@
     $('player-full').onclick = () => { const p = $('player'); (p.requestFullscreen ? p.requestFullscreen() : Promise.reject()).catch(() => {}); };
 
     function launchCard(game) {
-      trackPlay(game.name);
       if (game.type === 'folder') playFolder(game);
       else if (game.kind === 'rom') playRom(game);
       else playGame(game);
@@ -996,9 +975,14 @@
         const blobs = await downloadGame(game, progress(host, game.name, game.size));
         host.say('Starting...');
         const files = [], transfer = [];
+        // Files inside a "*.pack.zip" come first and win over loose files with the same name.
+        for (let i = 0; i < game.files.length; i++) {
+          if (/\.pack\.zip$/i.test(game.files[i].inner)) { host.say('Unpacking...'); await unpackInto(await blobs[i].arrayBuffer(), files, transfer); }
+        }
+        const have = new Set(files.map(f => f.path.toLowerCase()));
         for (let i = 0; i < game.files.length; i++) {
           const p = game.files[i].inner;
-          if (/\.pack\.zip$/i.test(p)) { await unpackInto(await blobs[i].arrayBuffer(), files, transfer); continue; }
+          if (/\.pack\.zip$/i.test(p) || have.has(p.toLowerCase())) continue;
           const buf = await blobs[i].arrayBuffer();
           files.push({ path: p, buf: buf }); transfer.push(buf);
         }
@@ -1079,112 +1063,11 @@
     }
 
     // =====================================================================
-    //  OLD SITE BRIDGE (optional): talks to the Apps Script site so requests,
-    //  stats, logs, notifications and the owner menu's look keep working.
-    // =====================================================================
-    let apiN = 0;
-    function api(fn, args) {
-      return new Promise((resolve, reject) => {
-        if (!CFG.api) return reject(new Error('No old-site link set.'));
-        const cb = '__nbapi' + (++apiN) + Date.now();
-        const s = document.createElement('script');
-        const done = (ok, v) => { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); ok ? resolve(v) : reject(v); };
-        const t = setTimeout(() => done(false, new Error('The old site did not answer.')), 20000);
-        window[cb] = r => (r && r.ok) ? done(true, r.data) : done(false, new Error((r && r.error) || 'Old site error'));
-        s.onerror = () => done(false, new Error('Could not reach the old site.'));
-        s.src = CFG.api + (CFG.api.includes('?') ? '&' : '?') + 'api=' + encodeURIComponent(fn) + '&cb=' + cb + '&a=' + encodeURIComponent(JSON.stringify(args || null));
-        document.head.appendChild(s);
-      });
-    }
-    const VID = (function () {
-      try {
-        let v = localStorage.getItem('nebula_vid');
-        if (!/^[A-Za-z0-9]{8,40}$/.test(v || '')) { v = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => (b % 36).toString(36)).join(''); localStorage.setItem('nebula_vid', v); }
-        return v;
-      } catch (e) { return ''; }
-    })();
-    function trackPlay(name) {
-      if (!CFG.api) return;
-      api('play', { name: name, vid: VID }).catch(() => {});
-      NLOG.info('launch', 'Launching ' + name);
-      const t0 = Date.now();
-      let sent = false;
-      const send = () => { if (sent) return; sent = true; api('time', { vid: VID, name: name, secs: (Date.now() - t0) / 1000 }).catch(() => {}); };
-      setTimeout(() => window.addEventListener('pagehide', send), 0);
-      const iv = setInterval(() => { if (!$('player').classList.contains('on') && document.visibilityState === 'visible' && Date.now() - t0 > 15000) { clearInterval(iv); send(); } }, 5000);
-    }
-    // logs: errors and events, sent in small batches
-    const NLOG = (function () {
-      let q = [], timer = 0;
-      const clip = v => { v = typeof v === 'string' ? v : JSON.stringify(v); return v && v.length > 300 ? v.slice(0, 300) + '…' : (v || ''); };
-      function flush() {
-        timer = 0;
-        if (!CFG.api || !q.length) { q = []; return; }
-        const batch = q.splice(0, 6);
-        api('log', { vid: VID, entries: batch }).catch(() => {});
-        if (q.length) timer = setTimeout(flush, 1500);
-      }
-      function add(level, category, message, data) {
-        if (!CFG.api || q.length > 50) return;
-        q.push({ ts: Date.now(), level: level, category: clip(category), message: clip(message), data: data == null ? '' : clip(data) });
-        if (!timer) timer = setTimeout(flush, 4000);
-      }
-      window.addEventListener('error', e => add('error', 'js-error', (e.message || 'Error') + (e.filename ? ' at ' + String(e.filename).split('/').pop() + ':' + e.lineno : '')));
-      window.addEventListener('unhandledrejection', e => { const r = e && e.reason; add('error', 'js-error', 'Unhandled promise: ' + ((r && r.message) || r)); });
-      return { info: (c, m, d) => add('info', c, m, d), warn: (c, m, d) => add('warn', c, m, d), error: (c, m, d) => add('error', c, m, d) };
-    })();
-
-    // request form
-    function updateRequestButton() {
-      const b = $('request-btn');
-      b.style.display = (CFG.api || (SITE && SITE.requestLink)) ? '' : 'none';
-      const d = $('dash-btn');
-      d.style.display = CFG.dashboard ? '' : 'none';
-      if (CFG.dashboard) d.href = CFG.dashboard;
-    }
-    function openRequest(ev) {
-      if (ev) ev.preventDefault();
-      if (!CFG.api) { if (SITE && SITE.requestLink) window.open(SITE.requestLink, '_blank'); return; }
-      $('rq-modal').classList.add('on');
-      $('rq-msg').textContent = '';
-      $('rq-full').href = CFG.api + (CFG.api.includes('?') ? '&' : '?') + 'page=request&v=' + encodeURIComponent(VID);
-      setTimeout(() => $('rq-text').focus(), 50);
-    }
-    async function sendRequest() {
-      const text = $('rq-text').value.trim(), name = $('rq-name').value.trim();
-      if (!text) { $('rq-msg').textContent = 'Write what you would like first.'; return; }
-      $('rq-send').disabled = true; $('rq-msg').textContent = 'Sending...';
-      try {
-        await api('request', { vid: VID, name: name, text: text });
-        $('rq-msg').textContent = 'Sent! You will get a message here when it is added.';
-        $('rq-text').value = '';
-        NLOG.info('request', 'Request sent');
-        setTimeout(() => $('rq-modal').classList.remove('on'), 1800);
-      } catch (e) {
-        $('rq-msg').textContent = (e.message || e) + ' You can use the full request page instead.';
-      } finally { $('rq-send').disabled = false; }
-    }
-    // notifications the owner sends about requests
-    function checkNotices() {
-      if (!CFG.api || !VID) return;
-      api('notices', { vid: VID }).then(list => {
-        (list || []).forEach(n => {
-          const card = document.createElement('div');
-          card.className = 'ntf';
-          card.innerHTML = `<b>📬 Message from Nebula</b>${n.about ? `<div class="ntf-a">About: “${escapeHtml(n.about)}”</div>` : ''}<div>${escapeHtml(n.message)}</div><button>Got it</button>`;
-          card.querySelector('button').onclick = () => { card.remove(); api('seen', { vid: VID, ids: [n.id] }).catch(() => {}); };
-          $('ntf-wrap').appendChild(card);
-        });
-      }).catch(() => {});
-    }
-
-    // =====================================================================
     //  SETTINGS
     // =====================================================================
     function openSettings() {
       $('s-user').value = configured() ? CFG.user : '';
       $('s-repo').value = CFG.repo; $('s-branch').value = CFG.branch; $('s-folder').value = CFG.folder;
-      $('s-api').value = CFG.api || '';
       $('s-server').innerHTML = '<option value="auto">Automatic (best)</option>' + Object.keys(SERVERS).map(k => `<option value="${k}">${SERVERS[k].name}</option>`).join('');
       $('s-server').value = PREFS.server;
       $('s-open').value = PREFS.openIn;
@@ -1193,7 +1076,6 @@
       $('s-theme').value = PREFS.theme;
       $('s-part').value = PREFS.particles;
       $('s-offmsg').textContent = '';
-      $('s-dlsite').style.display = /^https?:/.test(location.protocol) ? '' : 'none';
       updateStorage();
       $('settings').classList.add('on');
     }
@@ -1208,10 +1090,10 @@
       const user = $('s-user').value.trim(), repo = $('s-repo').value.trim();
       const cfg = {
         user: user, repo: repo.replace(/^.*github\.com\/[^/]+\//, '').replace(/\.git$/, ''),
-        branch: $('s-branch').value.trim() || 'main', folder: $('s-folder').value.trim(), api: $('s-api').value.trim()
+        branch: $('s-branch').value.trim() || 'main', folder: $('s-folder').value.trim()
       };
       if (/github\.com\//.test(user)) { const m = user.match(/github\.com\/([^/]+)\/?([^/]*)/); cfg.user = m[1]; if (m[2]) cfg.repo = m[2]; }
-      const changed = ['user', 'repo', 'branch', 'folder', 'api'].some(k => cfg[k] !== CFG[k]);
+      const changed = ['user', 'repo', 'branch', 'folder'].some(k => cfg[k] !== CFG[k]);
       const diff = {};
       Object.keys(cfg).forEach(k => { if (cfg[k] !== NEBULA[k]) diff[k] = cfg[k]; });
       LS.set('nebula_cfg', diff);
@@ -1244,39 +1126,19 @@
       $('s-offmsg').textContent = 'Saved games removed from this browser.';
       updateStorage(); renderGrid();
     }
-    async function downloadSiteFile() {
-      try {
-        const r = await fetch(location.href.split('#')[0], { cache: 'no-cache' });
-        let html = await r.text();
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-        a.download = 'nebula.html';
-        document.body.appendChild(a); a.click(); a.remove();
-      } catch (e) { toast('Could not copy the site file: ' + (e.message || e)); }
-    }
-
     $('s-save').onclick = saveSettings;
     $('s-cancel').onclick = () => $('settings').classList.remove('on');
     $('s-offall').onclick = saveAllOffline;
     $('s-offclear').onclick = clearOffline;
-    $('s-dlsite').onclick = downloadSiteFile;
-    $('rq-send').onclick = sendRequest;
-    $('rq-cancel').onclick = () => $('rq-modal').classList.remove('on');
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       if ($('settings').classList.contains('on')) $('settings').classList.remove('on');
-      else if ($('rq-modal').classList.contains('on')) $('rq-modal').classList.remove('on');
       else if ($('player').classList.contains('on') && !document.fullscreenElement) closePlayer();
     });
 
     window.addEventListener('load', function () {
       loadSiteSettings();
       loadGames();
-      if (CFG.api) {
-        api('visit', { vid: VID }).catch(() => {});
-        setTimeout(checkNotices, 3000);
-        setInterval(checkNotices, 5 * 60000);
-      }
     });
 
 
