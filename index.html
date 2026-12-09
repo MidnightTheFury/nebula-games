@@ -350,6 +350,8 @@
     .ntf button { margin-top: 10px; padding: 6px 14px; border-radius: 999px; border: 0; background: linear-gradient(120deg, var(--a1), var(--a2)); color: #fff; cursor: pointer; }
     @media (max-width: 520px) { .nb-row.two { grid-template-columns: 1fr; } }
 
+.nb-checks{display:flex;flex-wrap:wrap;gap:14px}.nb-checks label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}.nb-checks input{width:auto;margin:0}
+
   </style>
 </head>
 <body>
@@ -407,6 +409,13 @@
       <h4>Look (only on this computer)</h4>
       <div class="nb-row two"><div><label>Theme</label><select id="s-theme"></select></div>
         <div><label>Background</label><select id="s-part"><option value="">Site default</option><option value="stars">Stars</option><option value="snow">Snow</option><option value="rain">Rain</option><option value="hearts">Hearts</option><option value="petals">Petals</option><option value="leaves">Leaves</option><option value="bubbles">Bubbles</option><option value="embers">Embers</option><option value="confetti">Confetti</option><option value="matrix">Matrix</option><option value="none">None</option></select></div></div>
+      <div class="nb-row two"><div><label>Amount of background effects</label><select id="s-dens"><option value="">Site default</option><option value="few">A few</option><option value="normal">Normal</option><option value="lots">Lots</option></select></div>
+        <div><label>Glowing orbs</label><select id="s-orbs"><option value="">Site default</option><option value="on">On</option><option value="off">Off</option></select></div></div>
+      <div class="nb-row two"><div><label>Color filter</label><select id="s-filter"><option value="">None</option><option value="grayscale">Black and white</option><option value="sepia">Old photo (sepia)</option><option value="invert">Inverted</option><option value="contrast">High contrast</option><option value="hue">Color shift</option></select></div>
+        <div><label>Holiday themes</label><select id="s-hol"><option value="">Automatic (by date)</option><option value="off">Off</option><option value="on">Always show one</option></select></div></div>
+      <div class="nb-row" id="s-holpick-row"><label>Holiday to show</label><select id="s-holpick"></select></div>
+      <div class="nb-row nb-checks"><label><input type="checkbox" id="s-hlights"> Hanging decorations</label><label><input type="checkbox" id="s-hsnow"> Holiday snow</label><label><input type="checkbox" id="s-hcolors"> Festive colors</label></div>
+      <div class="nb-btns left"><button class="nb-btn dim" id="s-lookreset">Reset look to default</button></div>
       <h4>Offline</h4>
       <p class="nb-note" id="s-storage"></p>
       <div class="nb-btns left"><button class="nb-btn" id="s-offall">⬇ Save every game for offline</button><button class="nb-btn dim" id="s-offclear">Remove saved games</button></div>
@@ -443,7 +452,8 @@
       } catch (e) {}
     })();
     const configured = () => CFG.user && CFG.repo && CFG.user !== 'YOUR-GITHUB-NAME';
-    const PREFS = Object.assign({ server: 'auto', openIn: 'tab', theme: '', particles: '' }, LS.get('nebula_prefs', {}));
+    const LOOK_DEF = { theme: '', particles: '', density: '', orbs: '', filter: '', holiday: '', holidayPick: '', hLights: true, hSnow: true, hColors: true };
+    const PREFS = Object.assign({ server: 'auto', openIn: 'tab' }, LOOK_DEF, LS.get('nebula_prefs', {}));
     const savePrefs = () => LS.set('nebula_prefs', PREFS);
 
     let globalGames = [];
@@ -714,6 +724,12 @@
       const l = Object.assign({ holiday: 'auto' }, (SITE && SITE.look) || {});
       if (PREFS.theme) { l.theme = PREFS.theme; l.holiday = 'off'; }
       if (PREFS.particles) l.particles = PREFS.particles;
+      if (PREFS.density) l.density = PREFS.density;
+      if (PREFS.orbs) l.orbs = PREFS.orbs === 'on';
+      if (PREFS.filter) l.filter = PREFS.filter;
+      if (PREFS.holiday) l.holiday = PREFS.holiday;
+      if (PREFS.holiday === 'on' && PREFS.holidayPick) l.holidayPick = PREFS.holidayPick;
+      l.hLights = PREFS.hLights !== false; l.hSnow = PREFS.hSnow !== false; l.hColors = PREFS.hColors !== false;
       return l;
     }
     function applySite(s, fromCache) {
@@ -732,7 +748,8 @@
       if (m === 11 && day <= 26) k = 'christmas';
       else if (m === 9 && day >= 15) k = 'halloween';
       const l = effectiveLook();
-      if (l.holiday === 'off' && !PREFS.theme) k = 'base';
+      if (l.holiday === 'off') k = 'base';
+      if (l.holiday === 'on') k = (l.holidayPick === 'halloween') ? 'halloween' : (!l.holidayPick || l.holidayPick === 'christmas') ? 'christmas' : 'base';
       const link = $('favicon');
       if (link && TAB_ICONS[k]) link.href = TAB_ICONS[k];
     }
@@ -1072,9 +1089,15 @@
       $('s-server').value = PREFS.server;
       $('s-open').value = PREFS.openIn;
       const th = window.NebulaLook ? Object.keys(NebulaLook.THEMES) : [];
-      $('s-theme').innerHTML = '<option value="">Site default (holidays on)</option>' + th.map(t => `<option value="${t}">${t[0].toUpperCase() + t.slice(1)}</option>`).join('');
+      $('s-theme').innerHTML = '<option value="">Site default</option>' + th.map(t => `<option value="${t}">${t[0].toUpperCase() + t.slice(1)}</option>`).join('');
       $('s-theme').value = PREFS.theme;
       $('s-part').value = PREFS.particles;
+      const hs = window.NebulaLook ? NebulaLook.HOLIDAYS : [];
+      $('s-holpick').innerHTML = hs.map(h => `<option value="${h.id}">${h.icon} ${h.name}</option>`).join('');
+      $('s-dens').value = PREFS.density || ''; $('s-orbs').value = PREFS.orbs || ''; $('s-filter').value = PREFS.filter || '';
+      $('s-hol').value = PREFS.holiday || ''; $('s-holpick').value = PREFS.holidayPick || 'christmas';
+      $('s-hlights').checked = PREFS.hLights !== false; $('s-hsnow').checked = PREFS.hSnow !== false; $('s-hcolors').checked = PREFS.hColors !== false;
+      showHolPick();
       $('s-offmsg').textContent = '';
       updateStorage();
       $('settings').classList.add('on');
@@ -1086,6 +1109,15 @@
       try { const e = await navigator.storage.estimate(); txt += ' Using ' + mb(e.usage || 0) + ' MB.'; } catch (e) {}
       el.textContent = txt;
     }
+    function showHolPick() { $('s-holpick-row').style.display = $('s-hol').value === 'on' ? '' : 'none'; }
+    function readLook() {
+      PREFS.theme = $('s-theme').value; PREFS.particles = $('s-part').value;
+      PREFS.density = $('s-dens').value; PREFS.orbs = $('s-orbs').value; PREFS.filter = $('s-filter').value;
+      PREFS.holiday = $('s-hol').value; PREFS.holidayPick = $('s-holpick').value;
+      PREFS.hLights = $('s-hlights').checked; PREFS.hSnow = $('s-hsnow').checked; PREFS.hColors = $('s-hcolors').checked;
+    }
+    function previewLook() { showHolPick(); const keep = Object.assign({}, PREFS); readLook(); applySite(SITE || {}, true); Object.assign(PREFS, keep); }
+    function resetLook() { Object.assign(PREFS, LOOK_DEF); savePrefs(); openSettings(); applySite(SITE || {}, true); }
     function saveSettings() {
       const user = $('s-user').value.trim(), repo = $('s-repo').value.trim();
       const cfg = {
@@ -1098,7 +1130,7 @@
       Object.keys(cfg).forEach(k => { if (cfg[k] !== NEBULA[k]) diff[k] = cfg[k]; });
       LS.set('nebula_cfg', diff);
       PREFS.server = $('s-server').value; PREFS.openIn = $('s-open').value;
-      PREFS.theme = $('s-theme').value; PREFS.particles = $('s-part').value;
+      readLook();
       savePrefs();
       if (changed) { location.reload(); return; }
       $('settings').classList.remove('on');
@@ -1127,7 +1159,9 @@
       updateStorage(); renderGrid();
     }
     $('s-save').onclick = saveSettings;
-    $('s-cancel').onclick = () => $('settings').classList.remove('on');
+    $('s-cancel').onclick = () => { $('settings').classList.remove('on'); applySite(SITE || {}, true); };
+    ['s-theme', 's-part', 's-dens', 's-orbs', 's-filter', 's-hol', 's-holpick', 's-hlights', 's-hsnow', 's-hcolors'].forEach(id => { $(id).onchange = previewLook; });
+    $('s-lookreset').onclick = resetLook;
     $('s-offall').onclick = saveAllOffline;
     $('s-offclear').onclick = clearOffline;
     document.addEventListener('keydown', e => {
