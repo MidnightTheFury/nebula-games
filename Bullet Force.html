@@ -1,0 +1,163 @@
+<div id="project-terminal-container" style="
+    width: 100%; 
+    height: 100vh; 
+    background-color: #000; 
+    color: #f00; 
+    font-family: 'Courier New', monospace; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    position: relative;
+    overflow: hidden;
+">
+    <div style="position: absolute; top: 10px; right: 10px; z-index: 100; display: flex; gap: 10px;">
+        <button onclick="launchAboutBlank()" style="background: #200; color: #f00; border: 1px solid #f00; cursor: pointer; padding: 5px 10px; font-family: monospace; font-size: 12px;">CLOAK [about:blank]</button>
+        <button onclick="toggleFullScreen()" style="background: #200; color: #f00; border: 1px solid #f00; cursor: pointer; padding: 5px 10px; font-family: monospace; font-size: 12px;">FULLSCREEN</button>
+    </div>
+
+    <div id="loader-ui" style="text-align: center; width: 400px; z-index: 10;">
+        <div id="status">RECONSTRUCTING_BULLET_FORCE_DATA...</div>
+        <div id="progress-box" style="width: 100%; height: 12px; border: 1px solid #f00; margin-top: 10px; position: relative;">
+            <div id="progress-bar" style="width: 0%; height: 100%; background-color: #f00; transition: width 0.1s;"></div>
+        </div>
+        <div id="percent" style="margin-top: 5px; font-size: 14px;">0%</div>
+        <div style="font-size: 10px; margin-top: 10px; color: #600;">(BULLET FORCE IS LARGE. DO NOT REFRESH.)</div>
+    </div>
+    
+    <canvas id="unity-canvas" style="display: none; width: 100%; height: 100%; position: absolute; top: 0; left: 0;"></canvas>
+</div>
+
+<script>
+    // --- UI FUNCTIONS ---
+    function toggleFullScreen() {
+        const elem = document.getElementById("project-terminal-container");
+        if (!document.fullscreenElement) {
+            elem.requestFullscreen().catch(err => {
+                alert(`Error: ${err.message}`);
+            });
+        } else {
+            document.exitFullscreen();
+        }
+    }
+
+    function launchAboutBlank() {
+        const win = window.open();
+        const url = window.location.href;
+        const style = "margin:0; height:100vh; overflow:hidden;";
+        
+        win.document.body.style = style;
+        const iframe = win.document.createElement('iframe');
+        iframe.style.width = "100%";
+        iframe.style.height = "100%";
+        iframe.style.border = "none";
+        iframe.src = url;
+        
+        win.document.body.appendChild(iframe);
+        // Optional: window.location.replace("https://google.com"); // Redirects the original tab
+    }
+
+    // --- ORIGINAL UNITY LOADER LOGIC ---
+    (async function() {
+        const statusElement = document.getElementById('status');
+        const progressElement = document.getElementById('progress-bar');
+        const percentElement = document.getElementById('percent');
+        const loader = document.getElementById('loader-ui');
+        const canvas = document.getElementById('unity-canvas');
+        const baseUrl = "https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/bullet-force-multiplayer/";
+
+        const SPLIT_MAP = {
+            "584aaab0eb92d84ef26110ca5439bc54.wasm.gz": null, 
+            "7edaab9530d578d742b70ec34add0032.data.gz": null
+        };
+
+        async function mergeParts(fileName) {
+            const path = "Build/" + fileName;
+            const parts = [];
+            
+            for (let i = 1; i <= 99; i++) {
+                const testUrl = baseUrl + path + ".part" + i;
+                try {
+                    const head = await fetch(testUrl, { method: "HEAD" });
+                    if (!head.ok) break;
+                    parts.push(testUrl);
+                } catch { break; }
+            }
+
+            if (parts.length === 0) return baseUrl + path;
+
+            const buffers = [];
+            for (let i = 0; i < parts.length; i++) {
+                const r = await fetch(parts[i]);
+                if (!r.ok) throw new Error("Failed part " + parts[i]);
+                buffers.push(new Uint8Array(await r.arrayBuffer()));
+                
+                let currentProgress = Math.floor(((i + 1) / parts.length) * 100);
+                statusElement.innerText = `FETCHING_SEGMENT: ${fileName} (${currentProgress}%)`;
+            }
+
+            const totalSize = buffers.reduce((a, b) => a + b.length, 0);
+            const merged = new Uint8Array(totalSize);
+            let offset = 0;
+            for (const b of buffers) {
+                merged.set(b, offset);
+                offset += b.length;
+            }
+
+            return URL.createObjectURL(new Blob([merged]));
+        }
+
+        async function init() {
+            const mergedMap = {};
+            const files = Object.entries(SPLIT_MAP);
+            
+            for (let i = 0; i < files.length; i++) {
+                const fileName = files[i][0];
+                mergedMap[fileName] = await mergeParts(fileName);
+                
+                const overallPercent = Math.floor(((i + 1) / files.length) * 100);
+                progressElement.style.width = overallPercent + "%";
+                percentElement.innerText = overallPercent + "%";
+            }
+
+            statusElement.innerText = "INITIALIZING_ENGINE...";
+
+            const origFetch = window.fetch;
+            window.fetch = async (resource, options) => {
+                if (typeof resource === "string") {
+                    const key = resource.split("/").pop();
+                    if (mergedMap[key]) return origFetch(mergedMap[key], options);
+                }
+                return origFetch(resource, options);
+            };
+
+            const loaderUrl = baseUrl + "Build/bb0d9ecdb05db3e84da20bd14a4f84dc.loader.js";
+            const config = {
+                dataUrl: mergedMap["7edaab9530d578d742b70ec34add0032.data.gz"],
+                frameworkUrl: baseUrl + "Build/fd74eec22ed0b1f79484c6a782ad39af.framework.js",
+                codeUrl: mergedMap["584aaab0eb92d84ef26110ca5439bc54.wasm.gz"],
+                streamingAssetsUrl: baseUrl + "StreamingAssets",
+                companyName: "Bullet Force",
+                productName: "Bullet Force",
+                productVersion: "1.0.0"
+            };
+
+            const script = document.createElement("script");
+            script.src = loaderUrl;
+            script.onload = () => {
+                createUnityInstance(canvas, config, (progress) => {
+                    statusElement.innerText = "STARTING_SIMULATION...";
+                }).then(() => {
+                    loader.style.display = 'none';
+                    canvas.style.display = 'block';
+                    canvas.focus();
+                });
+            };
+            document.body.appendChild(script);
+        }
+
+        init().catch(err => {
+            statusElement.innerText = "SYSTEM_FAILURE: DATA_CORRUPTED";
+            console.error(err);
+        });
+    })();
+</script>

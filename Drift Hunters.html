@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/drift-hunters/">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Google</title>
+  <meta name="description" content="Drift Hunters is an online 3D car drifting game. Race on multiple challenging racetracks and customize your cars.">
+  <meta name="robots" content="noindex,nofollow">
+  <script type="text/javascript" src="/cloak.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+    .webgl-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .webgl-content *,
+    .webgl-content { border: 0; margin: 0; padding: 0; }
+    #gameContainer,
+    #unityContainer,
+    #gameContainer canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+    #thumbnail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+  <div class="webgl-content">
+    <div id="gameContainer"></div>
+  </div>
+  <img id="thumbnail" src="https://cdn.jsdelivr.net/gh/FunkyTimmy/little-timmy-codepen@main/drifthuneters.jpg" alt="">
+
+  <script src="UnityLoader2019.js"></script>
+  <script>
+    setTimeout(function () {
+      var t = document.getElementById("thumbnail");
+      if (t) t.remove();
+    }, 2000);
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "f" || e.key === "F") toggleFullscreen();
+    });
+
+    var gameInstance = UnityLoader.instantiate("gameContainer", "dh.json");
+
+    function UnityProgress(gameInstance, progress) {
+      if (!gameInstance.Module) return;
+    }
+  </script>
+</body>
+</html>

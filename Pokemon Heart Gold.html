@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokemon - HeartGold Version</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #121212;
+      color: #00ffff;
+      font-family: Arial, sans-serif;
+    }
+    /* Emulator gets its own full-size container */
+    #game {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    /* Status message floats on top and never affects layout */
+    #status {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      font-size: 18px;
+      padding: 15px;
+      background: rgba(0, 255, 255, 0.1);
+      border: 1px solid #00ffff;
+      border-radius: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+  <div id="status">Initializing download...</div>
+
+  <script>
+    const gameConfig = {
+      name: "Pokemon - HeartGold Version (USA)",
+      baseUrl: "https://cdn.jsdelivr.net/gh/bubbls/ugss@0173df20e16f381b39d3fc1a852b8b16bdf46a00/Pokemon%20-%20HeartGold%20Version%20(USA)/Pokemon%20-%20HeartGold%20Version%20(USA).nds",
+      min: 1,
+      max: 7
+    };
+
+    const pathsToTry = [
+      "https://raw.githubusercontent.com/MidnightTheFury/Emujs/main/data/",
+      "https://raw.githubusercontent.com/MidnightTheFury/Emujs/main/",
+      "https://cdn.jsdelivr.net/gh/MidnightTheFury/Emujs@main/data/",
+      "https://cdn.jsdelivr.net/gh/MidnightTheFury/Emujs@main/"
+    ];
+
+    function getParts(file, start, end) {
+      const parts = [];
+      for (let i = start; i <= end; i++) {
+        const padded = String(i).padStart((end + "").length, "0");
+        parts.push(file + ".part" + padded);
+      }
+      return parts;
+    }
+
+    async function loadAndStartGame() {
+      const statusEl = document.getElementById("status");
+      const partUrls = getParts(gameConfig.baseUrl, gameConfig.min, gameConfig.max);
+      let loadedCount = 0;
+
+      try {
+        const buffers = await Promise.all(
+          partUrls.map(async (url) => {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error("Failed chunk: " + url);
+            const buffer = await res.arrayBuffer();
+            loadedCount++;
+            statusEl.textContent = "Downloading Game Data: " + loadedCount + "/" + partUrls.length + " parts...";
+            return buffer;
+          })
+        );
+
+        statusEl.textContent = "Stitching game files...";
+        const mergedBlob = new Blob(buffers, { type: "application/octet-stream" });
+        const gameUrl = URL.createObjectURL(mergedBlob);
+
+        window.EJS_player = "#game";
+        window.EJS_core = "nds";
+        window.EJS_gameName = gameConfig.name;
+        window.EJS_gameUrl = gameUrl;
+        window.EJS_startOnLoaded = true;
+        window.EJS_threads = false;
+
+        function injectLoader(index) {
+          if (index >= pathsToTry.length) {
+            statusEl.style.display = "block";
+            statusEl.style.color = "#ff4444";
+            statusEl.textContent = "Error: All paths blocked or missing files.";
+            return;
+          }
+
+          const currentCdn = pathsToTry[index];
+          statusEl.textContent = "Launching engine via: " + currentCdn.split("/")[2] + "...";
+          window.EJS_pathtodata = currentCdn;
+
+          const script = document.createElement("script");
+          script.src = currentCdn + "loader.js";
+          script.onload = () => { statusEl.style.display = "none"; };
+          script.onerror = () => {
+            console.warn("Path failed: " + currentCdn + ". Trying next...");
+            injectLoader(index + 1);
+          };
+          document.body.appendChild(script);
+        }
+
+        injectLoader(0);
+      } catch (err) {
+        console.error(err);
+        statusEl.style.color = "#ff4444";
+        statusEl.textContent = "Error downloading game files.";
+      }
+    }
+
+    loadAndStartGame();
+  </script>
+</body>
+</html>
