@@ -287,7 +287,6 @@
     html[data-scene=halloween] #scene-fx::after { left: -20%; right: -20%; bottom: -6%; height: 34%; background: repeating-radial-gradient(ellipse at 30% 100%, rgba(215,195,255,.10) 0 40px, transparent 40px 95px); filter: blur(18px); animation: fogMove 26s ease-in-out infinite alternate; }
     @keyframes fogMove { to { transform: translateX(12%); } }
     html[data-scene=sakura] #scene-fx { background: radial-gradient(90% 50% at 50% 0%, rgba(255,170,205,.17), transparent 70%); }
-    html[data-scene=lantern] #scene-fx { background: radial-gradient(90% 45% at 50% 0%, rgba(255,150,60,.2), transparent 72%), radial-gradient(70% 30% at 50% 100%, rgba(255,60,40,.1), transparent 70%); }
     html[data-scene=cyber] #scene-fx { background: linear-gradient(transparent 50%, rgba(255,43,214,.14)); }
     html[data-scene=cyber] #scene-fx::before { left: -60%; right: -60%; bottom: 0; height: 48%; background: linear-gradient(rgba(0,240,255,.55) 1px, transparent 1px) 0 0/100% 44px, linear-gradient(90deg, rgba(0,240,255,.55) 1px, transparent 1px) 0 0/64px 100%; transform: perspective(360px) rotateX(58deg); transform-origin: 50% 100%; animation: gridMove 1.5s linear infinite; -webkit-mask-image: linear-gradient(transparent, #000 75%); mask-image: linear-gradient(transparent, #000 75%); opacity: .5; }
     @keyframes gridMove { to { background-position: 0 44px, 0 0; } }
@@ -301,10 +300,6 @@
     @keyframes aurB { from { transform: translateX(9%) skewY(5deg); } to { transform: translateX(-9%) skewY(-3deg) scaleY(1.2); } }
     html[data-scene=newyear] #scene-fx { background: radial-gradient(85% 42% at 50% 0%, rgba(255,209,102,.2), transparent 72%); }
     html[data-scene=stpatrick] #scene-fx { background: radial-gradient(100% 40% at 50% 100%, rgba(46,204,113,.2), transparent 72%), radial-gradient(60% 30% at 80% 0%, rgba(255,209,102,.1), transparent 70%); }
-    html[data-scene=diwali] #scene-fx { background: radial-gradient(90% 45% at 50% 0%, rgba(255,159,28,.2), transparent 72%), radial-gradient(80% 35% at 50% 100%, rgba(255,77,109,.13), transparent 70%); }
-    html[data-scene=hanukkah] #scene-fx { background: radial-gradient(90% 45% at 50% 0%, rgba(77,163,255,.2), transparent 72%), linear-gradient(transparent 60%, rgba(120,150,255,.1)); }
-    html[data-scene=eid] #scene-fx { background: radial-gradient(90% 45% at 50% 0%, rgba(46,196,182,.2), transparent 72%), radial-gradient(60% 30% at 15% 100%, rgba(255,209,102,.1), transparent 70%); }
-    html[data-scene=dayofdead] #scene-fx { background: radial-gradient(100% 40% at 50% 100%, rgba(255,138,30,.2), transparent 72%), radial-gradient(70% 35% at 10% 0%, rgba(255,43,214,.13), transparent 70%); }
     @media (prefers-reduced-motion: reduce) { #scene-fx::before, #scene-fx::after, #holiday-lights .swing, #holiday-lights .bob { animation: none !important; } }
     /* ===== single-file edition ===== */
     #net-status { display: none; text-align: center; color: #ffcf5c; font-size: 13px; margin: -6px 0 10px; }
@@ -1552,11 +1547,9 @@ setTimeout(function () { if (msg.style.display !== 'none') say('Still loading...
       sunset: ['#ff8a5c', '#ffcf5c', '#ff5c9a'], crimson: ['#ff4d6d', '#ff8fa3', '#b14dff'],
       ocean: ['#3b82f6', '#22d3ee', '#a78bfa'], mono: ['#c9ccd8', '#ffffff', '#8d92a6'], holiday: ['#ff4d5e', '#3ddc97', '#ffd166'],
       halloween: ['#ff7a1a', '#a56bff', '#ffb347'], valentine: ['#ff4d8d', '#ff9ec4', '#c44dff'], sakura: ['#ff9ec7', '#ffd1e3', '#b8a1ff'],
-      fireworks: ['#ff4d5e', '#4da3ff', '#ffd166'], harvest: ['#e8772e', '#f2b84b', '#b5523b'], lantern: ['#ff3b3b', '#ffc247', '#ff8a3d'],
+      fireworks: ['#ff4d5e', '#4da3ff', '#ffd166'], harvest: ['#e8772e', '#f2b84b', '#b5523b'],
       cyber: ['#00f0ff', '#ff2bd6', '#b8ff2b'], deepsea: ['#19b5c9', '#3b82f6', '#7ef2d4'], northern: ['#3ddc97', '#6ee7ff', '#c79bff'], matrix: ['#00ff66', '#7dffb0', '#00b347'],
-      newyear: ['#ffd166', '#f5f0e0', '#c8a2ff'], stpatrick: ['#2ecc71', '#ffd166', '#7ee081'], easter: ['#b8a1ff', '#8ee3c8', '#ffd1e3'], earth: ['#3ddc97', '#3b82f6', '#a3e635'],
-      fiesta: ['#ff3d81', '#ffd166', '#2ec4b6'], pride: ['#ff4d5e', '#ffd166', '#4da3ff'], diwali: ['#ff9f1c', '#ff4d6d', '#ffd166'], hanukkah: ['#4da3ff', '#e6f0ff', '#8ea2ff'],
-      eid: ['#2ec4b6', '#ffd166', '#7ee081'], dayofdead: ['#ff8a1e', '#ff2bd6', '#8b5cf6']
+      newyear: ['#ffd166', '#f5f0e0', '#c8a2ff'], stpatrick: ['#2ecc71', '#ffd166', '#7ee081'], easter: ['#b8a1ff', '#8ee3c8', '#ffd1e3']
     };
     const DENS = { few: .5, normal: 1, lots: 2 };
     const DEFAULT = { theme: 'nebula', particles: 'stars', density: 'normal', orbs: true, filter: 'none', holiday: 'off', hLights: true, hSnow: true, hColors: true, tagline: '', holidayPick: 'christmas', hSkip: [] };
@@ -1576,21 +1569,13 @@ setTimeout(function () { if (msg.style.display !== 'none') say('Still loading...
     sakura: { p: 'petals', decor: 'blossom', fx: 1, icon: '🌸' },
     fireworks: { p: 'fireworks', decor: 'flag', icon: '🎆' },
     harvest: { p: 'leaves', decor: 'leaf', icon: '🍂' },
-    lantern: { p: 'embers', decor: 'lantern', fx: 1, icon: '🏮' },
     cyber: { p: 'stars', decor: 'neon', fx: 1, icon: '⚡' },
     deepsea: { p: 'bubbles', decor: 'jelly', fx: 1, icon: '🐙' },
     northern: { p: 'stars', decor: 'star', fx: 1, icon: '✨' },
     matrix: { p: 'matrix', decor: '', icon: '💾' },
     newyear: { p: 'confetti', decor: 'gstar', fx: 1, icon: '🥂' },
     stpatrick: { p: 'clovers', decor: 'clover', fx: 1, icon: '☘️' },
-    easter: { p: 'petals', decor: 'egg', icon: '🐣' },
-    earth: { p: 'sprouts', decor: 'sprout', icon: '🌍' },
-    fiesta: { p: 'confetti', decor: 'papel', icon: '🎉' },
-    pride: { p: 'confetti', decor: 'rainbow', icon: '🌈' },
-    diwali: { p: 'embers', decor: 'marigold', fx: 1, icon: '🪔' },
-    hanukkah: { p: 'snow', decor: 'david', fx: 1, icon: '🕎' },
-    eid: { p: 'stars', decor: 'crescent', fx: 1, icon: '🌙' },
-    dayofdead: { p: 'marigolds', decor: 'skull', fx: 1, icon: '💀' }
+    easter: { p: 'petals', decor: 'egg', icon: '🐣' }
   };
   function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
   function f1(v) { return (+v).toFixed(1); }
@@ -1804,23 +1789,12 @@ setTimeout(function () { if (msg.style.display !== 'none') say('Still loading...
   var NUM = { day: 'numeric', month: 'numeric' };
   var HOLIDAYS = [
     { id: 'newyear', name: "New Year's", icon: '🥂', theme: 'newyear', lead: 5, tail: 1, dt: function (y) { return new Date(y, 0, 1); } },
-    { id: 'hanukkah', name: 'Hanukkah', icon: '🕎', theme: 'hanukkah', lead: 1, tail: 7, dt: function (y) { return scanCal('hk', y, 'hebrew', { day: 'numeric', month: 'long' }, 10, 20, 11, 31, function (o) { return o.month === 'Kislev' && o.day === '25'; }); } },
     { id: 'christmas', name: 'Christmas', icon: '🎄', theme: 'holiday', lead: 24, tail: 1, hl: 1, ht: 1, dt: function (y) { return new Date(y, 11, 25); } },
     { id: 'valentine', name: "Valentine's Day", icon: '💝', theme: 'valentine', lead: 5, tail: 1, dt: function (y) { return new Date(y, 1, 14); } },
-    { id: 'lunar', name: 'Lunar New Year', icon: '🧧', theme: 'lantern', lead: 3, tail: 14, dt: function (y) { return scanCal('ln', y, 'chinese', NUM, 0, 15, 1, 28, function (o) { return o.month === '1' && o.day === '1'; }); } },
     { id: 'stpatrick', name: "St. Patrick's Day", icon: '☘️', theme: 'stpatrick', lead: 4, tail: 0, dt: function (y) { return new Date(y, 2, 17); } },
     { id: 'easter', name: 'Easter', icon: '🐣', theme: 'easter', lead: 6, tail: 1, dt: easterD },
-    { id: 'earth', name: 'Earth Day', icon: '🌍', theme: 'earth', lead: 2, tail: 0, dt: function (y) { return new Date(y, 3, 22); } },
-    { id: 'cinco', name: 'Cinco de Mayo', icon: '🎉', theme: 'fiesta', lead: 3, tail: 0, dt: function (y) { return new Date(y, 4, 5); } },
-    { id: 'mothers', name: "Mother's Day", icon: '💐', theme: 'sakura', lead: 3, tail: 0, dt: function (y) { return nth(y, 4, 2, 0); } },
-    { id: 'fathers', name: "Father's Day", icon: '👔', theme: 'deepsea', lead: 3, tail: 0, dt: function (y) { return nth(y, 5, 3, 0); } },
-    { id: 'pride', name: 'Pride Month', icon: '🌈', theme: 'pride', lead: 29, tail: 0, dt: function (y) { return new Date(y, 5, 30); } },
     { id: 'july4', name: 'Independence Day', icon: '🎆', theme: 'fireworks', lead: 6, tail: 1, dt: function (y) { return new Date(y, 6, 4); } },
-    { id: 'eidfitr', name: 'Eid al-Fitr', icon: '🌙', theme: 'eid', lead: 2, tail: 2, dt: function (y) { return scanCal('ef', y, 'islamic-umalqura', NUM, 0, 1, 11, 31, function (o) { return o.month === '10' && o.day === '1'; }); } },
-    { id: 'eidadha', name: 'Eid al-Adha', icon: '🕌', theme: 'eid', lead: 2, tail: 2, dt: function (y) { return scanCal('ea', y, 'islamic-umalqura', NUM, 0, 1, 11, 31, function (o) { return o.month === '12' && o.day === '10'; }); } },
-    { id: 'diwali', name: 'Diwali', icon: '🪔', theme: 'diwali', lead: 3, tail: 2, dt: function (y) { var a = DIWALI[y]; return a ? new Date(y, a[0], a[1]) : null; } },
     { id: 'halloween', name: 'Halloween', icon: '🎃', theme: 'halloween', lead: 16, tail: 0, dt: function (y) { return new Date(y, 9, 31); } },
-    { id: 'dayofdead', name: 'Day of the Dead', icon: '💀', theme: 'dayofdead', lead: 0, tail: 1, dt: function (y) { return new Date(y, 10, 1); } },
     { id: 'thanksgiving', name: 'Thanksgiving', icon: '🦃', theme: 'harvest', lead: 6, tail: 1, dt: function (y) { return nth(y, 10, 4, 4); } }
   ];
   var HBY = {}; HOLIDAYS.forEach(function (h) { HBY[h.id] = h; });
