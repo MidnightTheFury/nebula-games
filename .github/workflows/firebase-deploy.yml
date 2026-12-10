@@ -1,4 +1,5 @@
-# Puts the site (index.html) on Firebase Hosting every time the repo changes.
+# Puts the website (the site folder) on Firebase Hosting every time the repo changes,
+# and sets up the database and owner sign-in it needs.
 # Needs one repository secret: FIREBASE_SERVICE_ACCOUNT (the key file from Firebase,
 # pasted in whole). The games themselves still load from GitHub.
 name: Deploy to Firebase
@@ -16,16 +17,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         if: env.SA != ''
-      - name: Get the site ready
+      - uses: actions/setup-node@v4
+        if: env.SA != ''
+        with:
+          node-version: 20
+      - name: Get the key ready
         if: env.SA != ''
         id: prep
         run: |
-          mkdir -p public
-          cp index.html public/index.html
-          echo "$SA" > /tmp/sa.json
-          echo "project=$(jq -r .project_id /tmp/sa.json)" >> "$GITHUB_OUTPUT"
-          rm /tmp/sa.json
-      - name: Deploy
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "project=$(jq -r .project_id "$RUNNER_TEMP/sa.json")" >> "$GITHUB_OUTPUT"
+      - name: Set up Firebase (web app, database, sign-in)
+        if: env.SA != ''
+        continue-on-error: true
+        env:
+          SA_FILE: ${{ runner.temp }}/sa.json
+        run: node .github/scripts/firebase-setup.js
+      - name: Database rules
+        if: env.SA != ''
+        continue-on-error: true
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: npx -y firebase-tools@15 deploy --only firestore:rules --project "${{ steps.prep.outputs.project }}" --non-interactive
+      - name: Deploy the website
         if: env.SA != ''
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
@@ -33,6 +47,9 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: ${{ steps.prep.outputs.project }}
           channelId: live
+      - name: Remove the key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
       - name: Not set up yet
         if: env.SA == ''
         run: echo "Add the FIREBASE_SERVICE_ACCOUNT secret to turn on Firebase deploys."

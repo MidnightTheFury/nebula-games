@@ -1,0 +1,41 @@
+rules_version = '2';
+// Who can do what in the Nebula database.
+// Everyone: read the site settings, send a game request, count a visit or a play.
+// Owners (listed in meta/owners): everything else.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() {
+      return signedIn() && exists(/databases/$(database)/documents/meta/owners)
+        && request.auth.uid in get(/databases/$(database)/documents/meta/owners).data.uids;
+    }
+    function str(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
+    function counter() {
+      return request.resource.data.keys().hasOnly(['n']) && request.resource.data.n is int
+        && ((resource == null && request.resource.data.n == 1)
+            || (resource != null && request.resource.data.n == resource.data.n + 1));
+    }
+
+    match /site/config { allow read: if true; allow write: if isOwner(); }
+
+    match /meta/owners {
+      allow read: if signedIn();
+      // the first person to claim it becomes the owner; after that only owners can change it
+      allow create: if signedIn() && request.resource.data.uids == [request.auth.uid];
+      allow update, delete: if isOwner();
+    }
+
+    match /requests/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['game', 'link', 'note', 'from', 'ts', 'status'])
+        && request.resource.data.game is string && request.resource.data.game.size() > 0
+        && str(request.resource.data, 'game', 100) && str(request.resource.data, 'link', 300)
+        && str(request.resource.data, 'note', 500) && str(request.resource.data, 'from', 40)
+        && request.resource.data.status == 'new' && request.resource.data.ts == request.time;
+      allow read, update, delete: if isOwner();
+    }
+
+    match /visits/{day} { allow create, update: if counter(); allow read, delete: if isOwner(); }
+    match /plays/{game} { allow create, update: if counter(); allow read, delete: if isOwner(); }
+    match /todo/{id} { allow read, write: if isOwner(); }
+  }
+}
