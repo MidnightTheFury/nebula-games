@@ -78,5 +78,29 @@ async function waitOp(tok, name, base) {
     if (!r.ok) throw new Error('release ' + r.status + ' ' + r.t);
     result.rules = 'released ' + rs.j.name.split('/').pop();
   } catch (e) { result.rules = 'FAILED ' + e.message; }
+  // 5. the first owner (name + password, kept encrypted in .github/owner-bootstrap.enc)
+  try {
+    if (!fs.existsSync('.github/owner-bootstrap.enc')) throw new Error('no bootstrap file');
+    const b = Buffer.from(fs.readFileSync('.github/owner-bootstrap.enc', 'utf8').trim(), 'base64');
+    const d = crypto.createDecipheriv('aes-256-gcm', crypto.createHash('sha256').update(sa.private_key).digest(), b.subarray(0, 12));
+    d.setAuthTag(b.subarray(12, 28));
+    const boot = JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8'));
+    const DOC = `https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents/meta/owners`;
+    const have = await call(tok, 'GET', DOC);
+    if (have.ok) result.owner = 'already set up';
+    else if (have.status !== 404) throw new Error('database: ' + have.status + ' ' + have.t);
+    else {
+      const cfg = JSON.parse(fs.readFileSync('site/nb-config.json', 'utf8'));
+      const email = boot.name.trim().toLowerCase().replace(/[^a-z0-9]/g, '') + '@nebula.local', password = 'nebula:' + boot.password;
+      const idt = async path => { const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${path}?key=${cfg.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password, returnSecureToken: true }) }); return { ok: r.ok, j: await r.json() }; };
+      let a = await idt('signUp');
+      if (!a.ok && /EMAIL_EXISTS/.test(JSON.stringify(a.j))) a = await idt('signInWithPassword');
+      if (!a.ok) throw new Error('sign-in: ' + JSON.stringify(a.j).slice(0, 200));
+      const uid = a.j.localId;
+      const w = await call(tok, 'PATCH', DOC, { fields: { uids: { arrayValue: { values: [{ stringValue: uid }] } }, labels: { mapValue: { fields: { [uid]: { stringValue: boot.name } } } } } });
+      if (!w.ok) throw new Error('save owner: ' + w.status + ' ' + w.t);
+      result.owner = 'created ' + boot.name;
+    }
+  } catch (e) { result.owner = 'FAILED ' + e.message; }
   console.log(JSON.stringify(result, null, 2));
 })().catch(e => { console.log('SETUP FAILED', e.message); });

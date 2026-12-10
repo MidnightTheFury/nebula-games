@@ -484,13 +484,12 @@
   </div>
 
   <div id="ow-lock" class="nb-modal">
-    <div class="nb-box" style="max-width:400px">
+    <div class="nb-box" style="max-width:380px">
       <h2>Owner</h2>
-      <div class="nb-row"><label>Email</label><input id="ow-email" type="email" autocomplete="username"></div>
+      <div class="nb-row"><label>Name</label><input id="ow-email" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
       <div class="nb-row"><label>Password</label><input id="ow-pw" type="password" autocomplete="current-password"></div>
       <p class="nb-note" id="ow-lmsg"></p>
-      <div class="nb-btns"><button class="nb-btn dim" id="ow-cancel">Cancel</button><button class="nb-btn dim" id="ow-new">Create account</button><button class="nb-btn go" id="ow-go">Sign in</button></div>
-      <p class="nb-note" style="text-align:right;margin-top:8px"><a href="#" id="ow-reset" onclick="event.preventDefault()">Forgot password?</a></p>
+      <div class="nb-btns"><button class="nb-btn dim" id="ow-cancel">Cancel</button><button class="nb-btn go" id="ow-go">Sign in</button></div>
     </div>
   </div>
 
@@ -2076,17 +2075,17 @@ setTimeout(function () { if (msg.style.display !== 'none') say('Still loading...
         const j = await r.json().catch(() => ({}));
         if (!r.ok) {
           const m = (j.error && j.error.message) || 'ERROR';
-          const nice = { EMAIL_NOT_FOUND: 'Wrong email or password.', INVALID_PASSWORD: 'Wrong email or password.', INVALID_LOGIN_CREDENTIALS: 'Wrong email or password.',
-            EMAIL_EXISTS: 'That email already has an account. Press Sign in instead.', OPERATION_NOT_ALLOWED: 'Email sign-in is not turned on in Firebase yet.',
-            CONFIGURATION_NOT_FOUND: 'Sign-in is not set up in Firebase yet.', INVALID_EMAIL: 'That email does not look right.', MISSING_PASSWORD: 'Type a password.',
+          const nice = { EMAIL_NOT_FOUND: 'Wrong name or password.', INVALID_PASSWORD: 'Wrong name or password.', INVALID_LOGIN_CREDENTIALS: 'Wrong name or password.',
+            EMAIL_EXISTS: 'That name is already taken.', OPERATION_NOT_ALLOWED: 'Sign-in is not turned on in Firebase yet.',
+            CONFIGURATION_NOT_FOUND: 'Sign-in is not set up in Firebase yet.', INVALID_EMAIL: 'Use only letters and numbers in the name.', MISSING_PASSWORD: 'Type a password.',
             TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a few minutes.' };
-          throw new Error(nice[m.split(' ')[0]] || (m.indexOf('WEAK_PASSWORD') === 0 ? 'The password needs at least 6 characters.' : m));
+          throw new Error(nice[m.split(' ')[0]] || (m.indexOf('WEAK_PASSWORD') === 0 ? 'Pick a longer password.' : m));
         }
         return j;
       }
       function gotTokens(j) {
         AUTH.idToken = j.idToken || j.id_token; AUTH.exp = Date.now() + (Number(j.expiresIn || j.expires_in || 3600) - 120) * 1000;
-        AUTH.uid = j.localId || j.user_id; AUTH.refresh = j.refreshToken || j.refresh_token; if (j.email) AUTH.email = j.email;
+        AUTH.uid = j.localId || j.user_id; AUTH.refresh = j.refreshToken || j.refresh_token;
         LS.set('nb_owner_rt', AUTH.refresh);
       }
       async function token() {
@@ -2098,7 +2097,11 @@ setTimeout(function () { if (msg.style.display !== 'none') say('Still loading...
         gotTokens(await r.json());
         return AUTH.idToken;
       }
-      async function signIn(email, pw, create) { gotTokens(await authCall(create ? 'accounts:signUp' : 'accounts:signInWithPassword', { email, password: pw, returnSecureToken: true })); AUTH.email = email; }
+      // Owners sign in with a name and password. Firebase wants an email, so the name becomes name@nebula.local.
+      const ownerEmail = name => { const n = String(name || '').trim().toLowerCase().replace(/[^a-z0-9]/g, ''); if (!n) throw new Error('Type a name (letters and numbers).'); return n + '@nebula.local'; };
+      const ownerPw = pw => 'nebula:' + pw;
+      async function signIn(name, pw, create) { gotTokens(await authCall(create ? 'accounts:signUp' : 'accounts:signInWithPassword', { email: ownerEmail(name), password: ownerPw(pw), returnSecureToken: true })); AUTH.email = name; }
+      async function makeAccount(name, pw) { const j = await authCall('accounts:signUp', { email: ownerEmail(name), password: ownerPw(pw), returnSecureToken: true }); return j.localId; }
       function signOut() { AUTH.idToken = AUTH.uid = AUTH.email = AUTH.refresh = null; LS.set('nb_owner_rt', null); }
 
       // ---------- database calls ----------
@@ -2203,16 +2206,19 @@ setTimeout(function () { if (msg.style.display !== 'none') say('Still loading...
 
       function openOwner() {
         $('ow-lock').classList.add('on'); $('ow-lmsg').textContent = '';
-        $('ow-email').value = LS.get('nb_owner_email', '') || ''; $('ow-pw').value = '';
+        $('ow-email').value = LS.get('nb_owner_name', '') || ''; $('ow-pw').value = '';
         if (AUTH.refresh) { $('ow-lmsg').textContent = 'Signing you in...'; afterSignIn().catch(e => { $('ow-lmsg').textContent = e.message; }); }
         else setTimeout(() => ($('ow-email').value ? $('ow-pw') : $('ow-email')).focus(), 50);
       }
       async function doSignIn(create) {
+        if (!create) { try { await ready(); } catch (e) {} }
         const email = $('ow-email').value.trim(), pw = $('ow-pw').value, m = $('ow-lmsg');
-        if (!email || !pw) { m.textContent = 'Type your email and password.'; return; }
-        m.textContent = create ? 'Making the account...' : 'Checking...';
-        try { await signIn(email, pw, create); LS.set('nb_owner_email', email); await afterSignIn(); }
-        catch (e) { m.textContent = e.message; }
+        if (!email || !pw) { m.textContent = 'Type your name and password.'; return; }
+        m.textContent = create ? 'Setting it up...' : 'Checking...';
+        try { await signIn(email, pw, create); LS.set('nb_owner_name', email); await afterSignIn(); }
+        catch (e) {
+          m.textContent = e.message;
+        }
       }
       async function afterSignIn() {
         const t = await token(); if (!t) throw new Error('Signed out. Sign in again.');
@@ -2221,19 +2227,19 @@ setTimeout(function () { if (msg.style.display !== 'none') say('Still loading...
         if (!own) {
           m.innerHTML = 'Nobody owns this site yet. <button class="o-btn o-go" id="ow-claim">Make me the owner</button>';
           $('ow-claim').onclick = async () => {
-            try { await commit([{ update: { name: NAME('meta/owners'), fields: encFields({ uids: [AUTH.uid], labels: { [AUTH.uid]: 'Main owner' } }) }, currentDocument: { exists: false } }]); afterSignIn(); }
+            try { await commit([{ update: { name: NAME('meta/owners'), fields: encFields({ uids: [AUTH.uid], labels: { [AUTH.uid]: AUTH.email || 'Owner' } }) }, currentDocument: { exists: false } }]); afterSignIn(); }
             catch (e) { m.textContent = e.message; }
           };
           return;
         }
         if (!(own.uids || []).includes(AUTH.uid)) {
-          m.innerHTML = `This account is not an owner. Ask an owner to add your ID in Owners:<br><code>${esc(AUTH.uid)}</code>`;
+          m.textContent = 'You are not an owner anymore. Ask an owner to add you again.';
           return;
         }
         OWN = { uids: own.uids || [], labels: own.labels || {} };
         OWNER = true; $('maintenance-screen').style.display = 'none';
         $('ow-lock').classList.remove('on'); $('ow-panel').classList.add('on'); document.body.style.overflow = 'hidden';
-        $('ow-who').textContent = AUTH.email || '';
+        $('ow-who').textContent = 'Signed in as ' + (AUTH.email || LS.get('nb_owner_name', '') || 'owner');
         await refreshAll();
       }
       function closeOwner() { $('ow-panel').classList.remove('on'); document.body.style.overflow = ''; }
@@ -2362,12 +2368,15 @@ setTimeout(function () { if (msg.style.display !== 'none') say('Still loading...
         } catch (e) { B.innerHTML = `<h3>Activity</h3><p class="ow-note">${esc(e.message)}</p>`; }
       }
       function vOwners() {
-        return `<h3>Owners</h3><p class="ow-note">Owners can open this menu. To add someone, they sign in here once (Create account), then send you the ID it shows them.</p>
-          ${OWN.uids.map(u => `<div class="ow-req" data-uid="${esc(u)}"><div class="ow-req-t"><b>${esc(OWN.labels[u] || 'Owner')}${u === AUTH.uid ? ' (you)' : ''}</b><span><code>${esc(u)}</code></span></div>
+        return `<h3>Owners</h3><p class="ow-note">Owners sign in with a name and password and can use this whole menu.</p>
+          ${OWN.uids.map(u => `<div class="ow-req" data-uid="${esc(u)}"><div class="ow-req-t"><b>${esc(OWN.labels[u] || 'Owner')}${u === AUTH.uid ? ' (you)' : ''}</b></div>
             ${u !== AUTH.uid ? '<div class="ow-row"><button class="o-btn o-dim" data-own="del">Remove</button></div>' : ''}</div>`).join('')}
-          <div class="ow-grid"><label>Their ID<input id="o-uid"></label><label>Name<input id="o-ulabel" maxlength="40"></label></div>
+          <h4>Add an owner</h4>
+          <div class="ow-grid"><label>Name<input id="o-uname" maxlength="30" autocomplete="off"></label><label>Password<input id="o-upw" type="text" maxlength="60" autocomplete="off"></label></div>
           <div class="ow-row"><button class="o-btn o-go" id="o-uadd">Add owner</button></div>
-          <p class="ow-note">Your ID: <code>${esc(AUTH.uid)}</code></p>`;
+          <h4>Change my password</h4>
+          <div class="ow-grid"><label>New password<input id="o-mypw" type="password" maxlength="60" autocomplete="new-password"></label></div>
+          <div class="ow-row"><button class="o-btn" id="o-mypw-save">Change password</button></div>`;
       }
       async function saveOwners() {
         say('Saving...');
@@ -2435,9 +2444,18 @@ setTimeout(function () { if (msg.style.display !== 'none') say('Still loading...
             return show('todo');
           }
           if (id === 'o-uadd') {
-            const u = $('o-uid').value.trim(); if (!/^[A-Za-z0-9]{10,64}$/.test(u)) return say('That ID does not look right.', false);
-            if (!OWN.uids.includes(u)) OWN.uids.push(u); OWN.labels[u] = $('o-ulabel').value.trim() || 'Owner';
+            const name = $('o-uname').value.trim(), pw = $('o-upw').value;
+            if (!name || !pw) return say('Type a name and a password.', false);
+            say('Adding ' + name + '...');
+            try { const u = await makeAccount(name, pw); if (!OWN.uids.includes(u)) OWN.uids.push(u); OWN.labels[u] = name; }
+            catch (err) { return say(err.message === 'That name is already taken.' ? 'That name is already used. Pick another name.' : err.message, false); }
             return saveOwners();
+          }
+          if (id === 'o-mypw-save') {
+            const pw = $('o-mypw').value; if (!pw) return say('Type the new password.', false);
+            try { const t = await token(); gotTokens((await authCall('accounts:update', { idToken: t, password: ownerPw(pw), returnSecureToken: true }))); say('Password changed.', true); $('o-mypw').value = ''; }
+            catch (err) { say(err.message, false); }
+            return;
           }
           const ob = t.closest('[data-own]');
           if (ob) { const u = ob.closest('[data-uid]').dataset.uid; OWN.uids = OWN.uids.filter(x => x !== u); delete OWN.labels[u]; return saveOwners(); }
@@ -2452,13 +2470,7 @@ setTimeout(function () { if (msg.style.display !== 'none') say('Still loading...
         $('rq-cancel').onclick = () => $('rq-modal').classList.remove('on');
         $('ow-btn').onclick = openOwner;
         $('ow-go').onclick = () => doSignIn(false);
-        $('ow-new').onclick = () => doSignIn(true);
         $('ow-pw').onkeydown = e => { if (e.key === 'Enter') doSignIn(false); };
-        $('ow-reset').onclick = async () => {
-          const email = $('ow-email').value.trim(); if (!email) { $('ow-lmsg').textContent = 'Type your email first.'; return; }
-          try { await authCall('accounts:sendOobCode', { requestType: 'PASSWORD_RESET', email }); $('ow-lmsg').textContent = 'Check your email for a reset link.'; }
-          catch (e) { $('ow-lmsg').textContent = e.message; }
-        };
         $('ow-cancel').onclick = () => $('ow-lock').classList.remove('on');
         document.addEventListener('keydown', e => {
           if (e.key === 'Escape') { $('rq-modal').classList.remove('on'); $('ow-lock').classList.remove('on'); }
