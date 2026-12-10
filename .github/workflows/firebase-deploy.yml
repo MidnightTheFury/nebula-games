@@ -1,0 +1,38 @@
+# Puts the site (index.html) on Firebase Hosting every time the repo changes.
+# Needs one repository secret: FIREBASE_SERVICE_ACCOUNT (the key file from Firebase,
+# pasted in whole). The games themselves still load from GitHub.
+name: Deploy to Firebase
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.SA != ''
+      - name: Get the site ready
+        if: env.SA != ''
+        id: prep
+        run: |
+          mkdir -p public
+          cp index.html public/index.html
+          echo "$SA" > /tmp/sa.json
+          echo "project=$(jq -r .project_id /tmp/sa.json)" >> "$GITHUB_OUTPUT"
+          rm /tmp/sa.json
+      - name: Deploy
+        if: env.SA != ''
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ steps.prep.outputs.project }}
+          channelId: live
+      - name: Not set up yet
+        if: env.SA == ''
+        run: echo "Add the FIREBASE_SERVICE_ACCOUNT secret to turn on Firebase deploys."
