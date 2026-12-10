@@ -27,18 +27,12 @@ jobs:
         run: |
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           echo "project=$(jq -r .project_id "$RUNNER_TEMP/sa.json")" >> "$GITHUB_OUTPUT"
-      - name: Set up Firebase (web app, database, sign-in)
+      - name: Set up Firebase (web app, database, sign-in, rules)
         if: env.SA != ''
         continue-on-error: true
         env:
           SA_FILE: ${{ runner.temp }}/sa.json
         run: node .github/scripts/firebase-setup.js
-      - name: Database rules
-        if: env.SA != ''
-        continue-on-error: true
-        env:
-          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
-        run: npx -y firebase-tools@15 deploy --only firestore:rules --project "${{ steps.prep.outputs.project }}" --non-interactive
       - name: Deploy the website
         if: env.SA != ''
         uses: FirebaseExtended/action-hosting-deploy@v0

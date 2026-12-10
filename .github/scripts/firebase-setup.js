@@ -68,5 +68,15 @@ async function waitOp(tok, name, base) {
     if (!u.ok) throw new Error(u.status + ' ' + u.t);
     result.emailSignIn = 'on';
   } catch (e) { result.emailSignIn = 'FAILED ' + e.message; }
+  // 4. database security rules (firestore.rules)
+  try {
+    const rs = await call(tok, 'POST', `https://firebaserules.googleapis.com/v1/projects/${P}/rulesets`, { source: { files: [{ name: 'firestore.rules', content: fs.readFileSync('firestore.rules', 'utf8') }] } });
+    if (!rs.ok) throw new Error('ruleset ' + rs.status + ' ' + rs.t);
+    const rel = { name: `projects/${P}/releases/cloud.firestore`, rulesetName: rs.j.name };
+    let r = await call(tok, 'PATCH', `https://firebaserules.googleapis.com/v1/projects/${P}/releases/cloud.firestore`, { release: rel });
+    if (!r.ok) r = await call(tok, 'POST', `https://firebaserules.googleapis.com/v1/projects/${P}/releases`, rel);
+    if (!r.ok) throw new Error('release ' + r.status + ' ' + r.t);
+    result.rules = 'released ' + rs.j.name.split('/').pop();
+  } catch (e) { result.rules = 'FAILED ' + e.message; }
   console.log(JSON.stringify(result, null, 2));
 })().catch(e => { console.log('SETUP FAILED', e.message); });
