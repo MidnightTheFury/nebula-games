@@ -920,7 +920,10 @@
     // =====================================================================
     function openHost(name) {
       let w = null;
-      if (PREFS.openIn !== 'page') { try { w = window.open('about:blank', '_blank'); } catch (e) {} }
+      // Some editors (like Trinket) sandbox the page so it can't write into a new tab; then play inside the page.
+      let opaque = false; try { opaque = window.origin === 'null' || location.origin === 'null'; } catch (e) { opaque = true; }
+      if (PREFS.openIn !== 'page' && !opaque) { try { w = window.open('about:blank', '_blank'); } catch (e) {} }
+      if (w) { try { void w.document.body; } catch (e) { try { w.close(); } catch (e2) {} w = null; } }
       if (w) {
         w.document.write(`<html><head><title>&#8203;</title></head><body style="background:black;color:white;font-family:monospace;text-align:center;padding-top:20%;"><div id="progress">Preparing ${escapeHtml(name)}...</div></body></html>`);
         w.document.close();
@@ -976,7 +979,7 @@
       const host = openHost(game.name);
       try {
         const b = await downloadGame(game, progress(host, game.name, game.size));
-        const html = injectAutoScale(await b.text());
+        const html = injectAutoScale(nbShim(await b.text()));
         host.go(URL.createObjectURL(new Blob([html], { type: 'text/html' })));
       } catch (err) { host.fail(err); }
     }
@@ -1246,6 +1249,16 @@
       ref.split('/').forEach(p => { if (p === '..') parts.pop(); else if (p && p !== '.') parts.push(p); });
       return parts.join('/');
     }
+    function nbShim(h) {
+        var tag = '<script>(function(){try{var s=window.localStorage;s.setItem("__nb","1");s.removeItem("__nb");return;}catch(e){}' +
+          'function M(){var d={};return{getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},' +
+          'removeItem:function(k){delete d[String(k)]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}' +
+          'try{Object.defineProperty(window,"localStorage",{value:M(),configurable:true})}catch(e){}try{Object.defineProperty(window,"sessionStorage",{value:M(),configurable:true})}catch(e){}})();<\/script>';
+        if (/<head[^>]*>/i.test(h)) return h.replace(/<head[^>]*>/i, function (m) { return m + tag; });
+        if (/<html[^>]*>/i.test(h)) return h.replace(/<html[^>]*>/i, function (m) { return m + tag; });
+        if (/^\s*<!doctype[^>]*>/i.test(h)) return h.replace(/^\s*<!doctype[^>]*>/i, function (m) { return m + tag; });
+        return tag + h;
+      }
         function nbTabMain(TOKEN, ENTRY, PATCH, MIME) {
       var mimeFor = function (p) { return MIME[(p.split('.').pop() || '').toLowerCase()] || 'application/octet-stream'; };
       var msg = document.getElementById('m');
@@ -1293,7 +1306,7 @@
           patch.textContent = PATCH.replace('"__NBMAP__"', function () { return JSON.stringify(urlMap); });
           doc.head.insertBefore(patch, doc.head.firstChild);
           var finalHtml = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
-          if (/<canvas/i.test(rawHtml)) finalHtml = injectAutoScale(finalHtml);
+          finalHtml = nbShim(finalHtml); if (/<canvas/i.test(rawHtml)) finalHtml = injectAutoScale(finalHtml);
           document.open(); document.write(finalHtml); document.close();
         } catch (err) { say('Error: ' + ((err && err.message) || err)); }
       });
@@ -1310,7 +1323,7 @@
       const patch = buildRuntimePatch('__NBMAP__');
       return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>&#8203;</title></head>' +
         '<body style="margin:0;background:#000;color:#9a98c0;font:12px monospace"><div id="m" style="padding:8px">Starting...</div><script>' +
-        resolvePath.toString() + '\n' + injectAutoScale.toString() + '\n' +
+        resolvePath.toString() + '\n' + nbShim.toString() + '\n' + injectAutoScale.toString() + '\n' +
         '(' + nbTabMain.toString() + ')(' + js(token) + ',' + js(entryPath) + ',' + js(patch) + ',' + js(MIME) + ');' +
         '<\/script></body></html>';
     }
