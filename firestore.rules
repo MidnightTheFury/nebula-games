@@ -36,6 +36,7 @@ service cloud.firestore {
 
     match /visits/{day} { allow create, update: if counter(); allow read, delete: if isOwner(); }
     match /plays/{game} { allow create, update: if counter(); allow read, delete: if isOwner(); }
+    match /hours/{hour} { allow create, update: if counter(); allow read, delete: if isOwner(); }
     match /todo/{id} { allow read, write: if isOwner(); }
   }
 }
