@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>VUS Hub</title></head>
+<body style="margin:0;background:#000;color:#aaa;font:16px Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh">
+<div id="m">Loading VUS Hub...</div>
+<script>
+// Always loads the newest VUS Hub (github.com/Cra-Z-Gaming/VUS): GitHub first, jsDelivr if GitHub is blocked.
+fetch("https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/refs/heads/main/MultiLauncher").then(function (r) { if (!r.ok) throw Error(r.status); return r; })
+  .catch(function () { return fetch("https://cdn.jsdelivr.net/gh/Cra-Z-Gaming/VUS@main/MultiLauncher"); })
+  .then(function (r) { if (!r.ok) throw Error(r.status); return r.text(); })
+  .then(function (h) { document.open(); document.write(h); document.close(); })
+  .catch(function (e) { document.getElementById('m').textContent = 'Could not load VUS Hub (' + e.message + '). Check your internet connection.'; });
+</script>
+</body></html>
