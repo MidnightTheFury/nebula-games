@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Age of War</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}#p,#p ruffle-player{width:100%;height:100%;display:block}</style>
+<script>
+// Files load through the site's in-browser copies. Ruffle needs normal-looking web addresses,
+// so it is given "https://nebula.invalid/..." and those are turned back into the game's own files here.
+// Any other outside web request (ads, tracking) gets an instant "not found", so the game never waits on it.
+(function () {
+  var f = window.fetch, BASE = 'https://nebula.invalid/';
+  window.fetch = function (u, o) {
+    var s = typeof u === 'string' ? u : (u && (u.url || u.href)) || String(u || '');
+    if (s.indexOf(BASE) === 0) return f.call(this, s.slice(BASE.length), o);
+    if (/^https?:/i.test(s)) return Promise.resolve(new Response('', { status: 404 }));
+    return f.apply(this, arguments);
+  };
+})();
+window.RufflePlayer = window.RufflePlayer || {};
+window.RufflePlayer.config = { publicPath: 'https://nebula.invalid/_ruffle/', autoplay: 'on', unmuteOverlay: 'hidden', letterbox: 'on', splashScreen: false, polyfills: false, warnOnUnsupportedContent: false, showSwfDownload: false };
+</script>
+<script src="_ruffle/ruffle.js"></script>
+</head><body><div id="p"></div>
+<script>
+var player = window.RufflePlayer.newest().createPlayer();
+document.getElementById('p').appendChild(player);
+player.load({ url: 'https://nebula.invalid/game.swf' });
+</script>
+</body></html>
